@@ -1,0 +1,2310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lychin Store – Admin Dashboard</title>
+<style>
+  :root {
+    --bg: #f3f8fc;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #7a8794;
+    --blue: #3b8fd0;
+    --blue-dark: #2c76b0;
+    --baby: #89cff0;
+    --soft: #e6f3fb;
+    --line: #e3edf5;
+    --green: #2e9b5b;
+    --green-soft: #e6f6ed;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --navy: #1f2540;
+    --shadow: 0 4px 16px rgba(28, 39, 51, 0.05);
+    --radius: 14px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1821;
+      --surface: #15232f;
+      --text: #e8f1f8;
+      --muted: #8fa3b3;
+      --blue: #6fb8ea;
+      --blue-dark: #54a3da;
+      --soft: #1b3040;
+      --line: #23384a;
+      --green: #5fcf8c;
+      --green-soft: rgba(95, 207, 140, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0e1821;
+    --surface: #15232f;
+    --text: #e8f1f8;
+    --muted: #8fa3b3;
+    --blue: #6fb8ea;
+    --blue-dark: #54a3da;
+    --soft: #1b3040;
+    --line: #23384a;
+    --green: #5fcf8c;
+    --green-soft: rgba(95, 207, 140, 0.14);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.15);
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.14);
+    --shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: 0;
+    background: none;
+  }
+
+  /* PIN Lock Overlay */
+  #lockScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #lockScreen.hidden {
+    display: none;
+  }
+
+  .lock-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+
+  .lock-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: var(--soft);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    margin: 0 auto 14px;
+  }
+
+  .pin-dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 18px 0;
+  }
+
+  .pin-dots span {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--blue);
+    transition: background 0.15s, transform 0.15s;
+  }
+
+  .pin-dots span.filled {
+    background: var(--blue);
+    transform: scale(1.1);
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 260px;
+    margin: 0 auto 14px;
+  }
+
+  .keypad button {
+    background: var(--soft);
+    border-radius: 12px;
+    height: 50px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: transform 0.1s, background 0.15s;
+  }
+
+  .keypad button:active {
+    transform: scale(0.95);
+    background: var(--blue);
+    color: #fff;
+  }
+
+  /* Header & Navigation */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+
+  .brand span.tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--soft);
+    color: var(--blue);
+    padding: 3px 8px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    background: var(--soft);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .icon-btn:hover {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 0 10px;
+    scrollbar-width: none;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(59, 143, 208, 0.25);
+  }
+
+  /* Views & Layout */
+  .view {
+    display: none;
+    padding-top: 18px;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .sec-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn.soft {
+    background: var(--soft);
+    color: var(--blue);
+  }
+
+  .btn.green {
+    background: var(--green);
+    color: #fff;
+  }
+
+  .btn.danger {
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .btn.sm {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 780px) {
+    .kpi-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .kpi-val {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin-top: 6px;
+    letter-spacing: -0.4px;
+  }
+
+  .kpi-sub {
+    font-size: 0.74rem;
+    color: var(--green);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Dashboard Grid */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 820px) {
+    .dash-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .chart-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .bar-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  .bar-track {
+    height: 11px;
+    background: var(--soft);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--baby));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  /* Status Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+
+  .st-Pending { background: var(--amber-soft); color: var(--amber); }
+  .st-Confirmed { background: var(--soft); color: var(--blue); }
+  .st-Shipped { background: var(--purple-soft); color: var(--purple); }
+  .st-Delivered { background: var(--green-soft); color: var(--green); }
+  .st-Cancelled { background: var(--red-soft); color: var(--red); }
+
+  /* Tables & Lists */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    color: var(--muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  /* Filters & Inputs */
+  .input, select.input, textarea.input {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .input:focus {
+    border-color: var(--blue);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .pills {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pill.on {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  /* Order Cards */
+  .orders-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 12px;
+  }
+
+  .order-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .order-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .order-id {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .order-cust {
+    font-weight: 700;
+    font-size: 0.98rem;
+    margin-top: 2px;
+  }
+
+  .order-meta {
+    font-size: 0.82rem;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .order-meta a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .order-items {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.83rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .order-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .order-item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .order-item-thumb {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .order-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .order-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    margin-top: auto;
+  }
+
+  .status-select {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  /* Product Cards */
+  .prod-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+    gap: 12px;
+  }
+
+  .prod-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+
+  .prod-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .prod-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: 13px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 2rem;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .prod-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .prod-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .prod-cat {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .prod-price {
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--blue);
+  }
+
+  .prod-price s {
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.82rem;
+    margin-left: 6px;
+  }
+
+  .stock-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg);
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .stock-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stock-ctrl button {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-weight: 800;
+  }
+
+  /* Image Upload Dropzone in Modal */
+  .img-upload-box {
+    background: var(--bg);
+    border: 1.5px dashed var(--blue);
+    border-radius: 13px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .img-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .img-preview-box {
+    width: 78px;
+    height: 78px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-size: 2.2rem;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .img-preview-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .img-upload-actions {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .upload-trigger {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  /* Code Export & Settings */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 850px) {
+    .settings-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    margin-bottom: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .code-box {
+    background: var(--navy);
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    padding: 12px;
+    border-radius: 10px;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 8px 0 14px;
+    border: 1px solid var(--line);
+    max-height: 220px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 18, 28, 0.55);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 470px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .manual-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 8px;
+    font-size: 0.85rem;
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    z-index: 90;
+    transition: transform 0.25s ease;
+    max-width: 92vw;
+    text-align: center;
+  }
+
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- PIN Lock Screen -->
+<div id="lockScreen">
+  <div class="lock-card">
+    <div class="lock-badge">🔐</div>
+    <h2 style="margin:0 0 4px">Lychin Store Admin</h2>
+    <p style="margin:0;color:var(--muted);font-size:0.84rem">Enter your 4-digit admin PIN</p>
+    <div class="pin-dots" id="pinDots">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="keypad" id="keypad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="clear" style="font-size:0.82rem;color:var(--muted)">Clear</button>
+      <button data-k="0">0</button>
+      <button data-k="del">⌫</button>
+    </div>
+    <div id="pinHint" style="font-size:0.78rem;color:var(--blue);font-weight:600">Default PIN: 1234</div>
+    <button id="skipLockBtn" style="margin-top:12px;font-size:0.76rem;color:var(--muted);text-decoration:underline">Remember session (bypass lock)</button>
+  </div>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">🛍️ Lychin Store <span class="tag">Admin</span></div>
+      <div class="top-actions">
+        <a href="https://lychin.netlify.app" target="_blank" rel="noopener" class="icon-btn">↗ Storefront</a>
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle theme">🌓 Theme</button>
+        <button id="lockNowBtn" class="icon-btn" title="Lock screen">🔒</button>
+      </div>
+    </div>
+    <nav class="nav-tabs" id="navTabs">
+      <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="tab-btn" data-tab="orders">📦 Orders <span id="tabOrderBadge"></span></button>
+      <button class="tab-btn" data-tab="products">🏷️ Products</button>
+      <button class="tab-btn" data-tab="publish">🚀 Publish Code</button>
+      <button class="tab-btn" data-tab="settings">⚙️ Settings</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TAB 1: DASHBOARD -->
+  <section id="view-dashboard" class="view active">
+    <div class="sec-head">
+      <h2>Store Overview</h2>
+      <div class="btn-group">
+        <button class="btn soft sm" id="dashSyncBtn">🔄 Sync Telegram</button>
+        <button class="btn sm" id="dashNewOrderBtn">+ New Order</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Total Revenue <span>💰</span></div>
+        <div class="kpi-val" id="kpiRevenue">$0.00</div>
+        <div class="kpi-sub" id="kpiRevSub">Excluding cancelled</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Total Orders <span>🧾</span></div>
+        <div class="kpi-val" id="kpiOrders">0</div>
+        <div class="kpi-sub" id="kpiDeliveredSub">0 delivered</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Pending Orders <span>⏳</span></div>
+        <div class="kpi-val" id="kpiPending" style="color:var(--amber)">0</div>
+        <div class="kpi-sub" style="color:var(--muted)">Awaiting confirmation</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Products &amp; Stock <span>📦</span></div>
+        <div class="kpi-val" id="kpiProducts">0</div>
+        <div class="kpi-sub" id="kpiStockSub">0 low stock</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="card">
+        <h3 style="margin:0 0 4px;font-size:0.98rem">Sales by Category</h3>
+        <p style="margin:0;font-size:0.78rem;color:var(--muted)">Revenue distribution across catalog categories</p>
+        <div class="chart-bars" id="categoryChart"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="margin:0;font-size:0.98rem">Recent Orders</h3>
+          <button class="btn soft sm" data-jump="orders">View All →</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ORDERS -->
+  <section id="view-orders" class="view">
+    <div class="sec-head">
+      <h2>Orders Management</h2>
+      <div class="btn-group">
+        <button class="btn soft" id="syncTgBtn">🔄 Sync from Telegram</button>
+        <button class="btn" id="openManualOrderBtn">+ New Manual Order</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="orderSearch" class="input" placeholder="Search by customer name, phone, address, or order ID…">
+      <div class="pills" id="orderStatusPills"></div>
+    </div>
+
+    <div class="orders-list" id="ordersGrid"></div>
+  </section>
+
+  <!-- TAB 3: PRODUCTS -->
+  <section id="view-products" class="view">
+    <div class="sec-head">
+      <h2>Product Catalog</h2>
+      <div class="btn-group">
+        <button class="btn soft" id="resetProductsBtn">↺ Reset Default</button>
+        <button class="btn" id="openAddProductBtn">+ Add Product</button>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input type="search" id="prodSearch" class="input" placeholder="Search products by name or category…">
+      <div class="pills" id="prodCatPills"></div>
+    </div>
+
+    <div class="prod-grid" id="productsGrid"></div>
+  </section>
+
+  <!-- TAB 4: PUBLISH / SYNC CODE -->
+  <section id="view-publish" class="view">
+    <div class="sec-head">
+      <h2>Publish &amp; Sync Storefront Code</h2>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3 style="margin:0 0 6px;font-size:1rem">How to Sync Your New Products &amp; Photos to Live Storefront</h3>
+      <p style="margin:0;font-size:0.83rem;color:var(--muted)">
+        After adding products or uploading photos in the <b>Products</b> tab, copy these generated snippets and paste them into <b>index.html</b> and <b>netlify/functions/order.js</b> in your GitHub repository.
+      </p>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:0.88rem">Snippet A: For <code>index.html</code> (Images + Products)</strong>
+          <button class="btn sm" id="copyHtmlCodeBtn">📋 Copy Code</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:0.76rem;color:var(--muted)">Replaces the <code>const IMG=[...]; const P=[...];</code> block in <code>index.html</code>.</p>
+        <pre class="code-box" id="exportHtmlBox"></pre>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong style="font-size:0.88rem">Snippet B: For <code>netlify/functions/order.js</code></strong>
+          <button class="btn sm" id="copyFnCodeBtn">📋 Copy Code</button>
+        </div>
+        <p style="margin:6px 0 0;font-size:0.76rem;color:var(--muted)">Replaces <code>const PRODUCTS = {...};</code> so checkout verifies new product prices.</p>
+        <pre class="code-box" id="exportFnBox"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: SETTINGS -->
+  <section id="view-settings" class="view">
+    <div class="sec-head">
+      <h2>Settings &amp; Backup</h2>
+    </div>
+
+    <div class="settings-grid">
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:1rem">Telegram Bot &amp; Admin PIN</h3>
+        <div class="field">
+          <label for="cfgToken">Telegram Bot Token</label>
+          <input type="text" id="cfgToken" class="input" placeholder="123456:ABC-DEF...">
+        </div>
+        <div class="field">
+          <label for="cfgChatId">Telegram Chat ID</label>
+          <input type="text" id="cfgChatId" class="input" placeholder="1112374836">
+        </div>
+        <div class="field">
+          <label for="cfgPin">Admin Lock PIN (4 digits, leave blank to disable lock)</label>
+          <input type="text" id="cfgPin" class="input" maxlength="4" inputmode="numeric" placeholder="1234">
+        </div>
+        <div class="btn-group" style="margin-top:14px">
+          <button class="btn" id="saveSettingsBtn">💾 Save Settings</button>
+          <button class="btn green" id="testTgBtn">✈️ Send Test Message</button>
+        </div>
+        <p style="font-size:0.76rem;color:var(--muted);margin-top:12px">
+          Make sure you have tapped <b>Start</b> (or sent <code>/start</code>) to your bot in Telegram so alerts arrive properly.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:1rem">Store Data Backup (JSON)</h3>
+        <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted)">
+          Export all your products, uploaded photos, orders, and settings as a backup file, or restore from a previous backup on any device.
+        </p>
+        <div class="btn-group">
+          <button class="btn soft" id="exportBackupBtn">⬇️ Download JSON Backup</button>
+          <label class="btn soft" for="importBackupInput" style="cursor:pointer">⬆️ Restore JSON Backup</label>
+          <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Manual Order Modal -->
+<div class="modal-backdrop" id="manualOrderModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>+ New Manual Order</h3>
+      <button class="pill" data-close="manualOrderModal">Close</button>
+    </div>
+    <div class="field">
+      <label>Customer Name</label>
+      <input type="text" id="moName" class="input" placeholder="e.g. Sokha Chan">
+    </div>
+    <div class="field">
+      <label>Phone Number</label>
+      <input type="tel" id="moPhone" class="input" placeholder="e.g. +855 12 345 678">
+    </div>
+    <div class="field">
+      <label>Delivery Address</label>
+      <input type="text" id="moAddress" class="input" placeholder="e.g. St. 271, Phnom Penh">
+    </div>
+    <div class="field">
+      <label>Select Products &amp; Quantities</label>
+      <div id="moProductPicker"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:1.05rem;margin:12px 0">
+      <span>Order Total</span>
+      <span id="moTotal">$0.00</span>
+    </div>
+    <button class="btn" id="saveManualOrderBtn" style="width:100%">Create Order</button>
+  </div>
+</div>
+
+<!-- Add / Edit Product Modal (With Full Image Upload + Auto Compression) -->
+<div class="modal-backdrop" id="productModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="prodModalTitle">Add Product</h3>
+      <button class="pill" data-close="productModal">Close</button>
+    </div>
+    <input type="hidden" id="pmId">
+
+    <!-- Prominent Product Image Upload & Live Preview -->
+    <div class="img-upload-box">
+      <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--blue);margin-bottom:8px">
+        📸 Product Photo (Auto-compressed to 480px JPEG)
+      </label>
+      <div class="img-preview-row">
+        <div class="img-preview-box" id="pmPreviewBox">🎧</div>
+        <div class="img-upload-actions">
+          <label class="upload-trigger" for="pmFile">
+            📷 Upload Photo / Camera
+          </label>
+          <input type="file" id="pmFile" accept="image/*" style="display:none">
+          <button type="button" class="btn danger sm" id="pmRemoveImgBtn" style="display:none">✕ Remove Photo</button>
+          <span id="pmImgInfo" style="font-size:0.72rem;color:var(--muted)">Tap above to pick from iPhone Photos or Camera</span>
+        </div>
+      </div>
+      <div class="field" style="margin:10px 0 0">
+        <label for="pmImgUrl" style="font-size:0.74rem">Or Paste Image URL (https://...)</label>
+        <input type="url" id="pmImgUrl" class="input" style="padding:8px 10px;font-size:0.82rem" placeholder="https://example.com/photo.jpg">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="pmName">Product Name</label>
+      <input type="text" id="pmName" class="input" placeholder="e.g. MagSafe Battery Pack">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.3fr 0.7fr;gap:10px">
+      <div class="field">
+        <label for="pmCat">Category (Select or type custom)</label>
+        <input type="text" id="pmCat" list="catOptions" class="input" placeholder="Audio">
+        <datalist id="catOptions">
+          <option value="Audio">
+          <option value="Chargers">
+          <option value="Cases">
+          <option value="Wearables">
+          <option value="Desk">
+          <option value="Gaming">
+          <option value="Bags">
+        </datalist>
+      </div>
+      <div class="field">
+        <label for="pmEmoji">Emoji Fallback</label>
+        <input type="text" id="pmEmoji" class="input" placeholder="🎧" maxlength="4">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+      <div class="field">
+        <label for="pmPrice">Sale Price ($)</label>
+        <input type="number" id="pmPrice" class="input" min="0" step="0.01" placeholder="10">
+      </div>
+      <div class="field">
+        <label for="pmOrig">Original ($)</label>
+        <input type="number" id="pmOrig" class="input" min="0" step="0.01" placeholder="15">
+      </div>
+      <div class="field">
+        <label for="pmStock">Stock</label>
+        <input type="number" id="pmStock" class="input" min="0" step="1" placeholder="20">
+      </div>
+    </div>
+
+    <button class="btn" id="saveProductBtn" style="width:100%;margin-top:6px">Save Product</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  // Pre-populated with Lychin Store's 5 products
+  const DEFAULT_PRODUCTS = [
+    { id: 1, n: "AirPods with Charging Case", c: "Audio", p: 10, o: 10, e: "🎧", stock: 15, img: "" },
+    { id: 2, n: "USB-C to Lightning Cable", c: "Chargers", p: 5, o: 5, e: "🔌", stock: 25, img: "" },
+    { id: 3, n: "USB-C 60W Charge Cable (1m)", c: "Chargers", p: 5, o: 5, e: "🔌", stock: 20, img: "" },
+    { id: 4, n: "USB-C Power Adapter", c: "Chargers", p: 5, o: 5, e: "🔋", stock: 18, img: "" },
+    { id: 5, n: "MagSafe Clear Phone Case", c: "Cases", p: 5, o: 5, e: "📱", stock: 30, img: "" }
+  ];
+
+  const DEFAULT_ORDERS = [
+    {
+      id: "ORD-1004",
+      name: "Dara Sok",
+      phone: "+855 12 884 210",
+      address: "House 42, St. 310, BKK1, Phnom Penh",
+      items: [
+        { id: 1, name: "AirPods with Charging Case", price: 10, q: 1 },
+        { id: 5, name: "MagSafe Clear Phone Case", price: 5, q: 1 }
+      ],
+      total: 15,
+      status: "Pending",
+      date: "Today, 5:42 PM",
+      source: "Web"
+    },
+    {
+      id: "ORD-1003",
+      name: "Vannak Lim",
+      phone: "+855 96 412 908",
+      address: "TK Avenue, Toul Kork, Phnom Penh",
+      items: [
+        { id: 4, name: "USB-C Power Adapter", price: 5, q: 2 },
+        { id: 2, name: "USB-C to Lightning Cable", price: 5, q: 2 }
+      ],
+      total: 20,
+      status: "Confirmed",
+      date: "Today, 2:15 PM",
+      source: "Telegram"
+    },
+    {
+      id: "ORD-1002",
+      name: "Sophea Meas",
+      phone: "+855 77 309 115",
+      address: "Aeon Mall Sen Sok Pickup",
+      items: [
+        { id: 1, name: "AirPods with Charging Case", price: 10, q: 2 }
+      ],
+      total: 20,
+      status: "Delivered",
+      date: "Yesterday, 6:10 PM",
+      source: "Web"
+    }
+  ];
+
+  const DEFAULT_CONFIG = {
+    token: "9194933622:AAFvga-D69j1YDvB5OYZiui9VgVMm6S3CtE",
+    chatId: "1112374836",
+    pin: "1234"
+  };
+
+  const ORDER_STATUSES = ["All", "Pending", "Confirmed", "Delivered", "Cancelled"];
+  const STORE_KEYS = {
+    products: "lychin_admin_products_v2",
+    orders: "lychin_admin_orders_v2",
+    config: "lychin_admin_config_v2",
+    syncedIds: "lychin_admin_tg_msg_ids_v2",
+    theme: "lychin_admin_theme_v2"
+  };
+
+  let products = loadJSON(STORE_KEYS.products, DEFAULT_PRODUCTS);
+  let orders = loadJSON(STORE_KEYS.orders, DEFAULT_ORDERS);
+  let config = Object.assign({}, DEFAULT_CONFIG, loadJSON(STORE_KEYS.config, {}));
+  let syncedMsgIds = loadJSON(STORE_KEYS.syncedIds, []);
+
+  let orderFilter = "All";
+  let orderQuery = "";
+  let prodCatFilter = "All";
+  let prodQuery = "";
+  let pinBuffer = "";
+  let manualCart = {};
+  let currentUploadedBase64 = "";
+
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => "$" + Number(n || 0).toFixed(2);
+
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+    } catch (e) {
+      return JSON.parse(JSON.stringify(fallback));
+    }
+  }
+
+  function saveJSON(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      return true;
+    } catch (e) {
+      showToast("Storage limit reached — try smaller/fewer images.");
+      return false;
+    }
+  }
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  }
+
+  // Image Compression Helper (Canvas -> max 480x480px JPEG @ 0.82 quality)
+  function compressImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Read failed"));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Invalid image"));
+        img.onload = () => {
+          const MAX = 480;
+          let w = img.width;
+          let h = img.height;
+          if (w > MAX || h > MAX) {
+            if (w > h) {
+              h = Math.round((h * MAX) / w);
+              w = MAX;
+            } else {
+              w = Math.round((w * MAX) / h);
+              h = MAX;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          resolve(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Theme Toggle
+  function initTheme() {
+    const saved = localStorage.getItem(STORE_KEYS.theme);
+    if (saved === "dark" || saved === "light") {
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  }
+
+  $("themeToggle").onclick = () => {
+    const cur = document.documentElement.getAttribute("data-theme");
+    const isDark = cur === "dark" || (!cur && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = isDark ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem(STORE_KEYS.theme, next);
+    showToast(`Switched to ${next} mode`);
+  };
+
+  // PIN Lock Screen
+  function initLock() {
+    const unlocked = sessionStorage.getItem("lychin_admin_unlocked") === "1";
+    if (!config.pin || unlocked) {
+      $("lockScreen").classList.add("hidden");
+    } else {
+      $("pinHint").textContent = config.pin === "1234" ? "Default PIN: 1234" : "Enter your 4-digit PIN";
+      $("lockScreen").classList.remove("hidden");
+    }
+  }
+
+  function updatePinDots() {
+    const dots = $("pinDots").children;
+    for (let i = 0; i < 4; i++) {
+      dots[i].classList.toggle("filled", i < pinBuffer.length);
+    }
+  }
+
+  $("keypad").onclick = (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const k = btn.dataset.k;
+    if (k === "clear") {
+      pinBuffer = "";
+    } else if (k === "del") {
+      pinBuffer = pinBuffer.slice(0, -1);
+    } else if (pinBuffer.length < 4) {
+      pinBuffer += k;
+    }
+    updatePinDots();
+
+    if (pinBuffer.length === 4) {
+      if (pinBuffer === config.pin) {
+        sessionStorage.setItem("lychin_admin_unlocked", "1");
+        $("lockScreen").classList.add("hidden");
+        pinBuffer = "";
+        updatePinDots();
+        showToast("Admin unlocked");
+      } else {
+        $("pinHint").textContent = "Incorrect PIN. Try again.";
+        $("pinHint").style.color = "var(--red)";
+        setTimeout(() => {
+          pinBuffer = "";
+          updatePinDots();
+          $("pinHint").style.color = "var(--blue)";
+          $("pinHint").textContent = config.pin === "1234" ? "Default PIN: 1234" : "Enter your 4-digit PIN";
+        }, 650);
+      }
+    }
+  };
+
+  $("skipLockBtn").onclick = () => {
+    sessionStorage.setItem("lychin_admin_unlocked", "1");
+    $("lockScreen").classList.add("hidden");
+  };
+
+  $("lockNowBtn").onclick = () => {
+    if (!config.pin) {
+      showToast("Set a 4-digit PIN in Settings first.");
+      return;
+    }
+    sessionStorage.removeItem("lychin_admin_unlocked");
+    pinBuffer = "";
+    updatePinDots();
+    $("lockScreen").classList.remove("hidden");
+  };
+
+  // Tab Navigation
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".view").forEach((v) => {
+      v.classList.toggle("active", v.id === `view-${tabName}`);
+    });
+    if (tabName === "publish") renderExportCode();
+  }
+
+  $("navTabs").onclick = (e) => {
+    const btn = e.target.closest(".tab-btn");
+    if (btn) switchTab(btn.dataset.tab);
+  };
+
+  document.addEventListener("click", (e) => {
+    const jump = e.target.closest("[data-jump]");
+    if (jump) switchTab(jump.dataset.jump);
+    const close = e.target.closest("[data-close]");
+    if (close) $(close.dataset.close).classList.remove("open");
+  });
+
+  // Helper: Find product thumbnail HTML
+  function getProductThumbHtml(item) {
+    const prod = products.find((p) => p.id === item.id || p.n.toLowerCase() === String(item.name || "").toLowerCase());
+    if (prod && prod.img) {
+      return `<img src="${esc(prod.img)}" alt="" onerror="this.remove()">`;
+    }
+    return esc((prod && prod.e) || "📦");
+  }
+
+  // Dashboard Rendering
+  function renderDashboard() {
+    const validOrders = orders.filter((o) => o.status !== "Cancelled");
+    const revenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const pendingCount = orders.filter((o) => o.status === "Pending").length;
+    const deliveredCount = orders.filter((o) => o.status === "Delivered").length;
+    const lowStockCount = products.filter((p) => Number(p.stock || 0) <= 5).length;
+
+    $("kpiRevenue").textContent = money(revenue);
+    $("kpiRevSub").textContent = `${validOrders.length} active orders`;
+    $("kpiOrders").textContent = orders.length;
+    $("kpiDeliveredSub").textContent = `${deliveredCount} delivered`;
+    $("kpiPending").textContent = pendingCount;
+    $("kpiProducts").textContent = products.length;
+    $("kpiStockSub").textContent = lowStockCount > 0 ? `${lowStockCount} low stock (≤5)` : "All stock healthy";
+    $("kpiStockSub").style.color = lowStockCount > 0 ? "var(--amber)" : "var(--green)";
+    $("tabOrderBadge").textContent = pendingCount > 0 ? `(${pendingCount})` : "";
+
+    // Category Sales Breakdown
+    const catTotals = { Audio: 0, Chargers: 0, Cases: 0 };
+    products.forEach((p) => {
+      if (p.c && !(p.c in catTotals)) catTotals[p.c] = 0;
+    });
+
+    validOrders.forEach((o) => {
+      (o.items || []).forEach((it) => {
+        const prod = products.find((p) => p.id === it.id || p.n === it.name);
+        const cat = prod ? prod.c : "Other";
+        catTotals[cat] = (catTotals[cat] || 0) + Number(it.price || 0) * Number(it.q || 1);
+      });
+    });
+
+    const maxCat = Math.max(1, ...Object.values(catTotals));
+    const catIcons = { Audio: "🎧", Chargers: "🔌", Cases: "📱", Wearables: "⌚", Desk: "🖥️", Gaming: "🎮", Bags: "🎒", Other: "✨" };
+
+    $("categoryChart").innerHTML = Object.entries(catTotals)
+      .map(([cat, val]) => {
+        const pct = Math.round((val / maxCat) * 100);
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${catIcons[cat] || "📦"} ${esc(cat)}</span>
+              <span>${money(val)}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      })
+      .join("");
+
+    // Recent Orders
+    const recent = orders.slice(0, 5);
+    $("recentOrdersBody").innerHTML = recent.length
+      ? recent
+          .map(
+            (o) => `
+          <tr>
+            <td>
+              <strong>${esc(o.name)}</strong><br>
+              <small style="color:var(--muted)">${esc(o.date)}</small>
+            </td>
+            <td>${o.items.map((i) => `${esc(i.name)} ×${i.q}`).join(", ")}</td>
+            <td><strong>${money(o.total)}</strong></td>
+            <td><span class="badge st-${esc(o.status)}">${esc(o.status)}</span></td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="4" style="color:var(--muted);text-align:center">No orders yet.</td></tr>`;
+  }
+
+  // Orders Rendering
+  function renderOrders() {
+    $("orderStatusPills").innerHTML = ORDER_STATUSES.map((st) => {
+      const count = st === "All" ? orders.length : orders.filter((o) => o.status === st).length;
+      return `<button class="pill ${orderFilter === st ? "on" : ""}" data-st="${st}">${st} (${count})</button>`;
+    }).join("");
+
+    const filtered = orders.filter((o) => {
+      const matchStatus = orderFilter === "All" || o.status === orderFilter;
+      const hay = `${o.id} ${o.name} ${o.phone} ${o.address}`.toLowerCase();
+      return matchStatus && hay.includes(orderQuery);
+    });
+
+    $("ordersGrid").innerHTML = filtered.length
+      ? filtered
+          .map(
+            (o) => `
+        <div class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-id">${esc(o.id)} • ${esc(o.date)} • ${esc(o.source || "Web")}</div>
+              <div class="order-cust">${esc(o.name)}</div>
+            </div>
+            <span class="badge st-${esc(o.status)}">${esc(o.status)}</span>
+          </div>
+          <div class="order-meta">
+            <span>📞 <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></span>
+            <span>📍 ${esc(o.address)}</span>
+          </div>
+          <div class="order-items">
+            ${o.items
+              .map(
+                (i) => `
+              <div class="order-item-row">
+                <div class="order-item-left">
+                  <div class="order-item-thumb">${getProductThumbHtml(i)}</div>
+                  <span>${esc(i.name)} × ${i.q}</span>
+                </div>
+                <strong>${money(i.price * i.q)}</strong>
+              </div>`
+              )
+              .join("")}
+          </div>
+          <div class="order-foot">
+            <div>
+              <div style="font-size:0.72rem;color:var(--muted)">Total</div>
+              <strong style="font-size:1.05rem">${money(o.total)}</strong>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <select class="status-select" data-order-status="${esc(o.id)}" aria-label="Order status">
+                ${["Pending", "Confirmed", "Delivered", "Cancelled"]
+                  .map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`)
+                  .join("")}
+              </select>
+              <button class="btn soft sm" data-notify-order="${esc(o.id)}" title="Send status update to Telegram">✈️ Notify</button>
+              <button class="btn danger sm" data-del-order="${esc(o.id)}" title="Delete order">🗑️</button>
+            </div>
+          </div>
+        </div>`
+          )
+          .join("")
+      : `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">No matching orders found.</div>`;
+  }
+
+  $("orderSearch").oninput = (e) => {
+    orderQuery = e.target.value.trim().toLowerCase();
+    renderOrders();
+  };
+
+  $("orderStatusPills").onclick = (e) => {
+    const pill = e.target.closest("[data-st]");
+    if (pill) {
+      orderFilter = pill.dataset.st;
+      renderOrders();
+    }
+  };
+
+  $("ordersGrid").onchange = (e) => {
+    const sel = e.target.closest("[data-order-status]");
+    if (!sel) return;
+    const ord = orders.find((o) => o.id === sel.dataset.orderStatus);
+    if (ord) {
+      ord.status = sel.value;
+      saveJSON(STORE_KEYS.orders, orders);
+      renderDashboard();
+      renderOrders();
+      showToast(`Order ${ord.id} marked as ${ord.status}`);
+    }
+  };
+
+  $("ordersGrid").onclick = async (e) => {
+    const notifyBtn = e.target.closest("[data-notify-order]");
+    if (notifyBtn) {
+      const ord = orders.find((o) => o.id === notifyBtn.dataset.notifyOrder);
+      if (!ord) return;
+      notifyBtn.disabled = true;
+      const msg = [
+        `📦 <b>Order Update – Lychin Store</b>`,
+        ``,
+        `🆔 <b>Order:</b> ${esc(ord.id)}`,
+        `👤 <b>Customer:</b> ${esc(ord.name)} (${esc(ord.phone)})`,
+        `📌 <b>Status:</b> <b>${esc(ord.status)}</b>`,
+        `💰 <b>Total:</b> ${money(ord.total)}`
+      ].join("\n");
+      const ok = await sendTelegramMessage(msg);
+      notifyBtn.disabled = false;
+      showToast(ok ? `Status sent to Telegram for ${ord.id}` : "Failed to send Telegram alert.");
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-del-order]");
+    if (delBtn) {
+      const id = delBtn.dataset.delOrder;
+      orders = orders.filter((o) => o.id !== id);
+      saveJSON(STORE_KEYS.orders, orders);
+      renderDashboard();
+      renderOrders();
+      showToast(`Deleted ${id}`);
+    }
+  };
+
+  // Manual Order Modal
+  function openManualOrder() {
+    manualCart = {};
+    $("moName").value = "";
+    $("moPhone").value = "";
+    $("moAddress").value = "";
+    renderManualPicker();
+    $("manualOrderModal").classList.add("open");
+  }
+
+  function renderManualPicker() {
+    let tot = 0;
+    $("moProductPicker").innerHTML = products
+      .map((p) => {
+        const q = manualCart[p.id] || 0;
+        tot += p.p * q;
+        return `
+        <div class="manual-item-row">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="order-item-thumb">${p.img ? `<img src="${esc(p.img)}" alt="">` : esc(p.e || "📦")}</div>
+            <div>
+              <strong>${esc(p.n)}</strong><br>
+              <small style="color:var(--muted)">${money(p.p)} • ${p.stock} in stock</small>
+            </div>
+          </div>
+          <div class="stock-ctrl">
+            <button type="button" data-mo-dec="${p.id}">−</button>
+            <span style="min-width:18px;text-align:center">${q}</span>
+            <button type="button" data-mo-inc="${p.id}">+</button>
+          </div>
+        </div>`;
+      })
+      .join("");
+    $("moTotal").textContent = money(tot);
+  }
+
+  $("moProductPicker").onclick = (e) => {
+    const inc = e.target.closest("[data-mo-inc]");
+    const dec = e.target.closest("[data-mo-dec]");
+    if (inc) {
+      const id = Number(inc.dataset.moInc);
+      manualCart[id] = (manualCart[id] || 0) + 1;
+      renderManualPicker();
+    } else if (dec) {
+      const id = Number(dec.dataset.moDec);
+      manualCart[id] = Math.max(0, (manualCart[id] || 0) - 1);
+      renderManualPicker();
+    }
+  };
+
+  $("saveManualOrderBtn").onclick = () => {
+    const name = $("moName").value.trim();
+    const phone = $("moPhone").value.trim();
+    const address = $("moAddress").value.trim();
+    const items = [];
+    let total = 0;
+
+    products.forEach((p) => {
+      const q = manualCart[p.id] || 0;
+      if (q > 0) {
+        items.push({ id: p.id, name: p.n, price: p.p, q });
+        total += p.p * q;
+        p.stock = Math.max(0, (p.stock || 0) - q);
+      }
+    });
+
+    if (!name || !phone || !address) {
+      showToast("Please enter customer name, phone, and address.");
+      return;
+    }
+    if (!items.length) {
+      showToast("Select at least one product.");
+      return;
+    }
+
+    const newOrd = {
+      id: "ORD-" + Math.floor(1005 + Math.random() * 8990),
+      name,
+      phone,
+      address,
+      items,
+      total,
+      status: "Pending",
+      date: "Just now",
+      source: "Manual"
+    };
+
+    orders.unshift(newOrd);
+    saveJSON(STORE_KEYS.orders, orders);
+    saveJSON(STORE_KEYS.products, products);
+    renderDashboard();
+    renderOrders();
+    renderProducts();
+    $("manualOrderModal").classList.remove("open");
+    showToast(`Created order ${newOrd.id}`);
+  };
+
+  $("openManualOrderBtn").onclick = openManualOrder;
+  $("dashNewOrderBtn").onclick = openManualOrder;
+
+  // Telegram Sync & Messaging
+  async function sendTelegramMessage(htmlText) {
+    if (!config.token || !config.chatId) return false;
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${config.token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: config.chatId,
+          text: htmlText,
+          parse_mode: "HTML"
+        })
+      });
+      return res.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function parseTelegramOrderText(text, msgId, unixDate) {
+    if (!text || !text.includes("New Order – Lychin Store")) return null;
+    const nameMatch = text.match(/Name:\s*(.+)/i);
+    const phoneMatch = text.match(/Phone:\s*(.+)/i);
+    const addrMatch = text.match(/Address:\s*(.+)/i);
+    const totalMatch = text.match(/Total:\s*\$?([\d.]+)/i);
+
+    const itemLines = text.split("\n").filter((l) => l.trim().startsWith("•"));
+    const items = itemLines.map((line, idx) => {
+      const m = line.match(/•\s*(.+?)\s*[×x]\s*(\d+)\s*[—-]\s*\$?([\d.]+)/i);
+      if (m) {
+        const qty = Number(m[2]) || 1;
+        const sub = Number(m[3]) || 0;
+        const matchedProd = products.find((p) => p.n.toLowerCase() === m[1].trim().toLowerCase());
+        return {
+          id: matchedProd ? matchedProd.id : 900 + idx,
+          name: m[1].trim(),
+          price: qty > 0 ? sub / qty : sub,
+          q: qty
+        };
+      }
+      return { id: 900 + idx, name: line.replace(/^•\s*/, "").trim(), price: 0, q: 1 };
+    });
+
+    const dt = unixDate
+      ? new Date(unixDate * 1000).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+      : "Synced";
+
+    return {
+      id: "TG-" + msgId,
+      name: nameMatch ? nameMatch[1].trim() : "Telegram Customer",
+      phone: phoneMatch ? phoneMatch[1].trim() : "N/A",
+      address: addrMatch ? addrMatch[1].trim() : "N/A",
+      items: items.length ? items : [{ id: 0, name: "Storefront Order", price: totalMatch ? Number(totalMatch[1]) : 0, q: 1 }],
+      total: totalMatch ? Number(totalMatch[1]) : items.reduce((s, i) => s + i.price * i.q, 0),
+      status: "Pending",
+      date: dt,
+      source: "Telegram Sync"
+    };
+  }
+
+  async function syncFromTelegram(triggerBtn) {
+    if (!config.token) {
+      showToast("Enter your Telegram Bot Token in Settings first.");
+      return;
+    }
+    if (triggerBtn) triggerBtn.disabled = true;
+    showToast("Checking Telegram for new orders…");
+
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${config.token}/getUpdates?limit=100`);
+      const data = await res.json();
+      if (!data.ok) throw new Error("Telegram error");
+
+      let imported = 0;
+      (data.result || []).forEach((upd) => {
+        const msg = upd.message || upd.channel_post;
+        if (!msg || !msg.text) return;
+        if (syncedMsgIds.includes(msg.message_id)) return;
+
+        const parsed = parseTelegramOrderText(msg.text, msg.message_id, msg.date);
+        if (parsed) {
+          orders.unshift(parsed);
+          syncedMsgIds.push(msg.message_id);
+          imported++;
+        }
+      });
+
+      if (imported > 0) {
+        saveJSON(STORE_KEYS.orders, orders);
+        saveJSON(STORE_KEYS.syncedIds, syncedMsgIds);
+        renderDashboard();
+        renderOrders();
+        showToast(`Imported ${imported} new order${imported > 1 ? "s" : ""} from Telegram!`);
+      } else {
+        showToast("All caught up — no new orders in Telegram.");
+      }
+    } catch (err) {
+      showToast("Could not sync from Telegram. Check Bot Token.");
+    } finally {
+      if (triggerBtn) triggerBtn.disabled = false;
+    }
+  }
+
+  $("syncTgBtn").onclick = function () {
+    syncFromTelegram(this);
+  };
+  $("dashSyncBtn").onclick = function () {
+    syncFromTelegram(this);
+  };
+
+  // Products Rendering & Filtering
+  function renderProducts() {
+    const cats = ["All", ...new Set(products.map((p) => p.c).filter(Boolean))];
+    if (!cats.includes(prodCatFilter)) prodCatFilter = "All";
+
+    $("prodCatPills").innerHTML = cats
+      .map((c) => {
+        const count = c === "All" ? products.length : products.filter((p) => p.c === c).length;
+        return `<button class="pill ${prodCatFilter === c ? "on" : ""}" data-pcat="${esc(c)}">${esc(c)} (${count})</button>`;
+      })
+      .join("");
+
+    const filtered = products.filter((p) => {
+      const matchCat = prodCatFilter === "All" || p.c === prodCatFilter;
+      const hay = `${p.n} ${p.c} ${p.id}`.toLowerCase();
+      return matchCat && hay.includes(prodQuery);
+    });
+
+    $("productsGrid").innerHTML = filtered.length
+      ? filtered
+          .map((p) => {
+            const off = p.o > p.p ? Math.round((1 - p.p / p.o) * 100) : 0;
+            const thumbContent = p.img
+              ? `<img src="${esc(p.img)}" alt="${esc(p.n)}" onerror="this.parentElement.textContent='${esc(p.e || "📦")}'">`
+              : esc(p.e || "📦");
+            return `
+        <div class="prod-card">
+          ${off > 0 ? `<span class="badge st-Confirmed" style="position:absolute;top:12px;right:12px">${off}% OFF</span>` : ""}
+          <div class="prod-head">
+            <div class="prod-thumb">${thumbContent}</div>
+            <div>
+              <h3 class="prod-title">${esc(p.n)}</h3>
+              <div class="prod-cat">${esc(p.c)} • ID #${p.id}</div>
+              <div class="prod-price">${money(p.p)}${p.o > p.p ? `<s>${money(p.o)}</s>` : ""}</div>
+            </div>
+          </div>
+          <div class="stock-bar">
+            <span>Stock: <strong style="color:${p.stock <= 5 ? "var(--red)" : "var(--text)"}">${p.stock}</strong></span>
+            <div class="stock-ctrl">
+              <button data-stk-dec="${p.id}" aria-label="Decrease stock">−</button>
+              <button data-stk-inc="${p.id}" aria-label="Increase stock">+</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:auto">
+            <button class="btn soft sm" style="flex:1" data-edit-prod="${p.id}">✏️ Edit</button>
+            <button class="btn danger sm" data-del-prod="${p.id}">🗑️</button>
+          </div>
+        </div>`;
+          })
+          .join("")
+      : `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted)">No matching products found.</div>`;
+  }
+
+  $("prodSearch").oninput = (e) => {
+    prodQuery = e.target.value.trim().toLowerCase();
+    renderProducts();
+  };
+
+  $("prodCatPills").onclick = (e) => {
+    const pill = e.target.closest("[data-pcat]");
+    if (pill) {
+      prodCatFilter = pill.dataset.pcat;
+      renderProducts();
+    }
+  };
+
+  $("productsGrid").onclick = (e) => {
+    const inc = e.target.closest("[data-stk-inc]");
+    const dec = e.target.closest("[data-stk-dec]");
+    const edit = e.target.closest("[data-edit-prod]");
+    const del = e.target.closest("[data-del-prod]");
+
+    if (inc) {
+      const p = products.find((x) => x.id === Number(inc.dataset.stkInc));
+      if (p) {
+        p.stock = (p.stock || 0) + 1;
+        saveJSON(STORE_KEYS.products, products);
+        renderProducts();
+        renderDashboard();
+      }
+    } else if (dec) {
+      const p = products.find((x) => x.id === Number(dec.dataset.stkDec));
+      if (p) {
+        p.stock = Math.max(0, (p.stock || 0) - 1);
+        saveJSON(STORE_KEYS.products, products);
+        renderProducts();
+        renderDashboard();
+      }
+    } else if (edit) {
+      const p = products.find((x) => x.id === Number(edit.dataset.editProd));
+      if (!p) return;
+      openProductModal(p);
+    } else if (del) {
+      const id = Number(del.dataset.delProd);
+      products = products.filter((x) => x.id !== id);
+      saveJSON(STORE_KEYS.products, products);
+      renderProducts();
+      renderDashboard();
+      renderExportCode();
+      showToast("Product removed");
+    }
+  };
+
+  // Add / Edit Product Modal + Image Upload Logic
+  function updateModalImagePreview() {
+    const urlVal = $("pmImgUrl").value.trim();
+    const activeSrc = currentUploadedBase64 || urlVal;
+    const emoji = $("pmEmoji").value.trim() || "📦";
+    const box = $("pmPreviewBox");
+    const rmBtn = $("pmRemoveImgBtn");
+    const info = $("pmImgInfo");
+
+    if (activeSrc) {
+      box.innerHTML = `<img src="${esc(activeSrc)}" alt="Preview" onerror="this.parentElement.textContent='${esc(emoji)}'">`;
+      rmBtn.style.display = "inline-flex";
+      if (currentUploadedBase64) {
+        const kb = Math.round((currentUploadedBase64.length * 3) / 4 / 1024);
+        info.textContent = `Compressed photo ready (~${kb} KB)`;
+      } else {
+        info.textContent = "Using external image URL";
+      }
+    } else {
+      box.textContent = emoji;
+      rmBtn.style.display = "none";
+      info.textContent = "Tap above to pick from iPhone Photos or Camera";
+    }
+  }
+
+  function openProductModal(prod = null) {
+    $("pmFile").value = "";
+    if (prod) {
+      $("prodModalTitle").textContent = "Edit Product";
+      $("pmId").value = prod.id;
+      $("pmName").value = prod.n;
+      $("pmCat").value = prod.c;
+      $("pmEmoji").value = prod.e || "📦";
+      $("pmPrice").value = prod.p;
+      $("pmOrig").value = prod.o;
+      $("pmStock").value = prod.stock;
+      if (prod.img && prod.img.startsWith("data:")) {
+        currentUploadedBase64 = prod.img;
+        $("pmImgUrl").value = "";
+      } else {
+        currentUploadedBase64 = "";
+        $("pmImgUrl").value = prod.img || "";
+      }
+    } else {
+      $("prodModalTitle").textContent = "Add New Product";
+      $("pmId").value = "";
+      $("pmName").value = "";
+      $("pmCat").value = "Audio";
+      $("pmEmoji").value = "🎧";
+      $("pmPrice").value = "";
+      $("pmOrig").value = "";
+      $("pmStock").value = "20";
+      currentUploadedBase64 = "";
+      $("pmImgUrl").value = "";
+    }
+    updateModalImagePreview();
+    $("productModal").classList.add("open");
+  }
+
+  $("pmFile").onchange = async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    $("pmImgInfo").textContent = "Compressing photo…";
+    try {
+      const base64 = await compressImageFile(file);
+      currentUploadedBase64 = base64;
+      $("pmImgUrl").value = "";
+      updateModalImagePreview();
+      showToast("Photo compressed & ready!");
+    } catch (err) {
+      showToast("Could not process image file.");
+      updateModalImagePreview();
+    }
+  };
+
+  $("pmRemoveImgBtn").onclick = () => {
+    currentUploadedBase64 = "";
+    $("pmImgUrl").value = "";
+    $("pmFile").value = "";
+    updateModalImagePreview();
+  };
+
+  $("pmImgUrl").oninput = () => {
+    if ($("pmImgUrl").value.trim()) {
+      currentUploadedBase64 = "";
+      $("pmFile").value = "";
+    }
+    updateModalImagePreview();
+  };
+
+  $("pmEmoji").oninput = updateModalImagePreview;
+
+  $("openAddProductBtn").onclick = () => openProductModal(null);
+
+  $("saveProductBtn").onclick = () => {
+    const idVal = $("pmId").value;
+    const n = $("pmName").value.trim();
+    const c = $("pmCat").value.trim() || "Audio";
+    const e = $("pmEmoji").value.trim() || "📦";
+    const p = parseFloat($("pmPrice").value);
+    const o = parseFloat($("pmOrig").value) || p;
+    const stock = parseInt($("pmStock").value, 10) || 0;
+    const img = currentUploadedBase64 || $("pmImgUrl").value.trim() || "";
+
+    if (!n || isNaN(p) || p < 0) {
+      showToast("Enter a valid product name and price.");
+      return;
+    }
+
+    if (idVal) {
+      const existing = products.find((x) => x.id === Number(idVal));
+      if (existing) {
+        Object.assign(existing, { n, c, e, p, o, stock, img });
+      }
+    } else {
+      const nextId = products.length ? Math.max(...products.map((x) => x.id)) + 1 : 1;
+      products.push({ id: nextId, n, c, p, o, e, stock, img });
+    }
+
+    if (saveJSON(STORE_KEYS.products, products)) {
+      renderProducts();
+      renderDashboard();
+      renderOrders();
+      renderExportCode();
+      $("productModal").classList.remove("open");
+      showToast("Product saved!");
+    }
+  };
+
+  $("resetProductsBtn").onclick = () => {
+    products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    saveJSON(STORE_KEYS.products, products);
+    renderProducts();
+    renderDashboard();
+    renderExportCode();
+    showToast("Catalog reset to Lychin Store defaults.");
+  };
+
+  // Publish / Sync Code Generator
+  function renderExportCode() {
+    const imgArrayLines = products.map((p) => `  ${JSON.stringify(p.img || "")}`).join(",\n");
+    const prodArrayLines = products
+      .map(
+        (p, idx) =>
+          `  [${p.id},${JSON.stringify(p.n)},${JSON.stringify(p.c)},${p.p},${p.o},${JSON.stringify(p.e || "📦")},IMG[${idx}]||""]`
+      )
+      .join(",\n");
+
+    $("exportHtmlBox").textContent =
+      `const IMG=[\n${imgArrayLines}\n];\nconst P=[\n${prodArrayLines}\n].map(a=>({id:a[0],n:a[1],c:a[2],p:a[3],o:a[4],e:a[5],i:a[6]}));`;
+
+    const fnEntries = products
+      .map((p) => `  ${p.id}: { name: ${JSON.stringify(p.n)}, price: ${p.p} }`)
+      .join(",\n");
+    $("exportFnBox").textContent = `const PRODUCTS = {\n${fnEntries}\n};`;
+  }
+
+  function copyText(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      showToast(`${label} copied to clipboard!`);
+    } catch (e) {
+      showToast("Copy failed — select and copy manually.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  $("copyHtmlCodeBtn").onclick = () => copyText($("exportHtmlBox").textContent, "index.html snippet");
+  $("copyFnCodeBtn").onclick = () => copyText($("exportFnBox").textContent, "order.js snippet");
+
+  // Settings & JSON Backup
+  function loadSettingsForm() {
+    $("cfgToken").value = config.token;
+    $("cfgChatId").value = config.chatId;
+    $("cfgPin").value = config.pin;
+  }
+
+  $("saveSettingsBtn").onclick = () => {
+    const token = $("cfgToken").value.trim();
+    const chatId = $("cfgChatId").value.trim();
+    const pin = $("cfgPin").value.trim();
+
+    if (pin && !/^\d{4}$/.test(pin)) {
+      showToast("Admin PIN must be 4 digits (or empty to disable).");
+      return;
+    }
+
+    config = { token, chatId, pin };
+    saveJSON(STORE_KEYS.config, config);
+    showToast("Settings saved!");
+  };
+
+  $("testTgBtn").onclick = async function () {
+    const token = $("cfgToken").value.trim();
+    const chatId = $("cfgChatId").value.trim();
+    if (!token || !chatId) {
+      showToast("Enter both Bot Token and Chat ID first.");
+      return;
+    }
+    config.token = token;
+    config.chatId = chatId;
+    saveJSON(STORE_KEYS.config, config);
+
+    this.disabled = true;
+    const ok = await sendTelegramMessage(
+      "✅ <b>Lychin Store Admin Connected!</b>\nYour admin dashboard is ready to manage products & orders."
+    );
+    this.disabled = false;
+    showToast(ok ? "Test message delivered to Telegram!" : "Failed to send — check Token & Chat ID.");
+  };
+
+  $("exportBackupBtn").onclick = () => {
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      products,
+      orders,
+      config,
+      syncedMsgIds
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `lychin-store-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("Backup downloaded!");
+  };
+
+  $("importBackupInput").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (Array.isArray(data.products)) products = data.products;
+        if (Array.isArray(data.orders)) orders = data.orders;
+        if (data.config) config = Object.assign({}, DEFAULT_CONFIG, data.config);
+        if (Array.isArray(data.syncedMsgIds)) syncedMsgIds = data.syncedMsgIds;
+
+        saveJSON(STORE_KEYS.products, products);
+        saveJSON(STORE_KEYS.orders, orders);
+        saveJSON(STORE_KEYS.config, config);
+        saveJSON(STORE_KEYS.syncedIds, syncedMsgIds);
+
+        loadSettingsForm();
+        renderDashboard();
+        renderOrders();
+        renderProducts();
+        renderExportCode();
+        showToast("Store backup restored successfully!");
+      } catch (err) {
+        showToast("Invalid backup JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  };
+
+  // Initialize App
+  initTheme();
+  initLock();
+  loadSettingsForm();
+  renderDashboard();
+  renderOrders();
+  renderProducts();
+  renderExportCode();
+})();
+</script>
+</body>
+</html>
