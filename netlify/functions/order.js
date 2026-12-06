@@ -1,12 +1,13 @@
 const BOT_TOKEN = "9194933622:AAFvga-D69j1YDvB5OYZiui9VgVMm6S3CtE";
 const CHAT_ID = "1112374836";
 
-const PRODUCTS = {
+const const PRODUCTS = {
   1: { name: "AirPods with Charging Case", price: 10 },
   2: { name: "USB-C to Lightning Cable", price: 5 },
   3: { name: "USB-C 60W Charge Cable (1m)", price: 5 },
   4: { name: "USB-C Power Adapter", price: 5 },
-  5: { name: "MagSafe Clear Phone Case", price: 5 }
+  5: { name: "MagSafe Clear Phone Case", price: 5 },
+  6: { name: "Ah boy", price: 5 }
 };
 
 const esc = (str) =>
